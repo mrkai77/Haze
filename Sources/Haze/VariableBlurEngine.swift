@@ -15,7 +15,7 @@ public final class VariableBlurEngine {
 
     /// The max blur radius of the variable blur effect.
     public var maxBlurRadius: CGFloat? {
-        if let value = filter?.value(forKey: "inputRadius") {
+        if let value = filter?.value(forKey: CoreAnimationNames.radiusKey) {
             value as? CGFloat
         } else {
             nil
@@ -24,7 +24,7 @@ public final class VariableBlurEngine {
 
     /// The image to use as the mask for this variable blur effect.
     public var maskImage: CGImage? {
-        if let value = filter?.value(forKey: "inputMaskImage") {
+        if let value = filter?.value(forKey: CoreAnimationNames.maskKey) {
             (value as! CGImage) // Cannot optionally downcast here
         } else {
             nil
@@ -42,30 +42,30 @@ public final class VariableBlurEngine {
     /// - Parameter radius: The max blur radius of the variable blur effect.
     public func setMaxBlurRadius(to radius: CGFloat) {
         guard maxBlurRadius != radius else { return }
-        filter?.setValue(radius, forKey: "inputRadius")
+        filter?.setValue(radius, forKey: CoreAnimationNames.radiusKey)
     }
 
     /// Updates the mask image of the variable blur effect and automatically triggers a re-render of the associated view.
     /// - Parameter image: The image to use as the mask for this variable blur effect.
     public func setMaskImage(to image: CGImage) {
         guard maskImage != image else { return }
-        filter?.setValue(image, forKey: "inputMaskImage")
+        filter?.setValue(image, forKey: CoreAnimationNames.maskKey)
     }
 
     private static func makeVariableBlurFilter() -> NSObject? {
-        let filterWithTypeSelector = Selector(("filterWithType:"))
+        let filterWithTypeSelector = CoreAnimationNames.filterFactory
 
         guard
-            let caFilterClass = NSClassFromString("CAFilter") as AnyObject as? NSObject,
+            let caFilterClass = NSClassFromString(CoreAnimationNames.filterClassName) as AnyObject as? NSObject,
             caFilterClass.responds(to: filterWithTypeSelector),
             let variableBlur = caFilterClass
-            .perform(filterWithTypeSelector, with: "variableBlur")
+            .perform(filterWithTypeSelector, with: CoreAnimationNames.blurType)
             .takeUnretainedValue() as? NSObject
         else {
             return nil
         }
 
-        variableBlur.setValue(true, forKey: "inputNormalizeEdges")
+        variableBlur.setValue(true, forKey: CoreAnimationNames.normalizeEdgesKey)
         return variableBlur
     }
 }

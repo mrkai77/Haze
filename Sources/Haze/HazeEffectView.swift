@@ -39,7 +39,7 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
 
     #if os(iOS)
     override public class var layerClass: AnyClass {
-        (NSClassFromString("CABackdropLayer") as? CALayer.Type) ?? CALayer.self
+        (NSClassFromString(CoreAnimationNames.backdropClassName) as? CALayer.Type) ?? CALayer.self
     }
 
     /// Initializes a new `HazeEffectView`.
@@ -182,7 +182,7 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
 
     private func setupBackdropLayer() {
         #if os(macOS)
-        guard let caBackdropLayerClass = NSClassFromString("CABackdropLayer") as? CALayer.Type else {
+        guard let caBackdropLayerClass = NSClassFromString(CoreAnimationNames.backdropClassName) as? CALayer.Type else {
             return
         }
 
@@ -195,13 +195,13 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
         #endif
 
         layer.masksToBounds = true
-        layer.setValue(true, forKey: "windowServerAware")
-        layer.setValue(true, forKey: "allowsInPlaceFiltering")
-        layer.setValue(true, forKey: "allowsGroupBlending")
-        layer.setValue(true, forKey: "allowsGroupOpacity")
-        layer.setValue(false, forKey: "allowsEdgeAntialiasing")
-        layer.setValue(true, forKey: "disablesOccludedBackdropBlurs")
-        layer.setValue(true, forKey: "ignoresOffscreenGroups")
-        layer.setValue(12.0, forKey: "bleedAmount")
+        layer.setValue(true, forKey: CoreAnimationNames.windowAwarenessKey)
+        layer.setValue(true, forKey: CoreAnimationNames.inPlaceFilteringKey)
+        layer.setValue(true, forKey: CoreAnimationNames.groupBlendingKey)
+        layer.setValue(true, forKey: CoreAnimationNames.groupOpacityKey)
+        layer.setValue(false, forKey: CoreAnimationNames.edgeAntialiasingKey)
+        layer.setValue(true, forKey: CoreAnimationNames.occludedBlursKey)
+        layer.setValue(true, forKey: CoreAnimationNames.offscreenGroupsKey)
+        layer.setValue(12.0, forKey: CoreAnimationNames.bleedKey)
     }
 }
