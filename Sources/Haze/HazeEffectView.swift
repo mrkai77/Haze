@@ -36,6 +36,7 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
 
     private var lastFrame: CGRect = .zero
     private var needsToRedrawMask: Bool = true
+    private var appliedRevision: Int?
 
     #if os(iOS)
     override public class var layerClass: AnyClass {
@@ -147,7 +148,7 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
         guard
             let filter = variableBlur.filter,
             bounds != .zero,
-            needsToRedrawMask || lastFrame != bounds
+            needsToRedrawMask || lastFrame != bounds || appliedRevision != variableBlur.revision
         else {
             return
         }
@@ -164,7 +165,8 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
 
         let scale = max(0.25, min(2.0, backing * scale))
 
-        if let image = maskProvider.draw(
+        // A change to the engine's settings alone only needs the filter applied again
+        if needsToRedrawMask || lastFrame != bounds, let image = maskProvider.draw(
             in: bounds,
             scale: scale,
             in: HazeRenderer.context
@@ -174,6 +176,7 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
 
         needsToRedrawMask = false
         lastFrame = bounds
+        appliedRevision = variableBlur.revision
 
         // Applies filter
         layer.filters = []

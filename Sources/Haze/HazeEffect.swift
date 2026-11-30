@@ -24,19 +24,25 @@ public struct HazeEffect<Provider>: PlatformViewRepresentable where Provider: Ma
     /// Lower values can improve performance at the cost of quality.
     private let scale: CGFloat
 
+    /// The blur fill laid over the variable blur, or `nil` for none. Only available on macOS 27 and iOS 27
+    private let blurFill: VariableBlurEngine.BlurFill?
+
     /// Initializes a new `HazeEffect`.
     /// - Parameters:
     ///   - maskProvider: The type of mask to use for the variable blur effect.
     ///   - maxBlurRadius: The maximum blur radius to apply.
     ///   - scale: The scale factor used when rendering the mask image. Lower values can improve performance at the cost of quality.
+    ///   - blurFill: The blur fill laid over the variable blur, or `nil` for none. Only available on macOS 27 and iOS 27.
     public init(
         maskProvider: Provider,
         maxBlurRadius: CGFloat,
-        scale: CGFloat = 0.5
+        scale: CGFloat = 0.5,
+        blurFill: VariableBlurEngine.BlurFill? = nil
     ) {
         self.maskProvider = maskProvider
         self.maxBlurRadius = maxBlurRadius
         self.scale = scale
+        self.blurFill = blurFill
     }
 
     #if os(iOS)
@@ -48,9 +54,12 @@ public struct HazeEffect<Provider>: PlatformViewRepresentable where Provider: Ma
     #endif
 
     private func makeView() -> HazeEffectView<Provider> {
-        HazeEffectView(
+        let variableBlur = VariableBlurEngine(maxBlurRadius: maxBlurRadius)
+        variableBlur.setBlurFill(to: blurFill)
+
+        return HazeEffectView(
             maskProvider: maskProvider,
-            variableBlur: VariableBlurEngine(maxBlurRadius: maxBlurRadius),
+            variableBlur: variableBlur,
             scale: scale
         )
     }
@@ -58,6 +67,7 @@ public struct HazeEffect<Provider>: PlatformViewRepresentable where Provider: Ma
     private func updateView(_ view: HazeEffectView<Provider>, _: Context) {
         view.setMaskProvider(to: maskProvider)
         view.variableBlur.setMaxBlurRadius(to: maxBlurRadius)
+        view.variableBlur.setBlurFill(to: blurFill)
         view.setScale(to: scale)
         view.renderFilter()
     }

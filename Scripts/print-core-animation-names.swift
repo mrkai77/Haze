@@ -18,7 +18,11 @@ let names: [(field: String, name: String)] = [
     ("edgeAntialiasingKey", "allowsEdgeAntialiasing"),
     ("occludedBlursKey", "disablesOccludedBackdropBlurs"),
     ("offscreenGroupsKey", "ignoresOffscreenGroups"),
-    ("bleedKey", "bleedAmount")
+    ("bleedKey", "bleedAmount"),
+    ("fillRadiusKey", "inputBlurFillBlurRadius"),
+    ("fillLightenKey", "inputBlurFillLightenOpacity"),
+    ("fillDarkenKey", "inputBlurFillDarkenOpacity"),
+    ("fillNormalKey", "inputBlurFillNormalOpacity")
 ]
 
 let lineWidth = 104
