@@ -68,6 +68,14 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
         renderFilter()
     }
 
+    override public func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+        super.traitCollectionDidChange(previousTraitCollection)
+
+        if traitCollection.displayScale != previousTraitCollection?.displayScale {
+            redrawMaskForNewScale()
+        }
+    }
+
     #elseif os(macOS)
     /// Initializes a new `HazeEffectView`.
     /// - Parameters:
@@ -93,6 +101,11 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
     override public func layout() {
         super.layout()
         renderFilter()
+    }
+
+    override public func viewDidChangeBackingProperties() {
+        super.viewDidChangeBackingProperties()
+        redrawMaskForNewScale()
     }
     #endif
 
@@ -121,6 +134,12 @@ public final class HazeEffectView<Provider>: PlatformView where Provider: MaskPr
 
         self.scale = scale
         needsToRedrawMask = true
+    }
+
+    /// The mask is drawn at the screen's scale, so moving to a screen with another one redraws it
+    private func redrawMaskForNewScale() {
+        needsToRedrawMask = true
+        renderFilter()
     }
 
     /// Re-renders the current mask and applies it to the variable blur effect.
